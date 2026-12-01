@@ -111,8 +111,8 @@ Alle wichtigen Parameter befinden sich übersichtlich am Anfang von `LED-Matrix-
   ```
 * **Helligkeit & Dämmerungsdauer:**
   ```cpp
-  const uint8_t BRIGHTNESS_DAY    = 100; // Helligkeit am Tag (0 - 255)
-  const uint8_t BRIGHTNESS_NIGHT  = 1;   // Ultra-dunkle Nachtstufe (0 - 255)
+  const uint8_t BRIGHTNESS_DAY    = 80;  // Helligkeit am Tag (0 - 255)
+  const uint8_t BRIGHTNESS_NIGHT  =  3;  // Ultra-dunkle Nachtstufe (0 - 255)
   const uint8_t DISPLAY_DRAW_TIME = 35;  // Einschaltzeit pro Zyklus in µs
   const int     FADE_MINUTES      = 30;  // Dämmerungs-Übergang in Minuten
   ```
