@@ -6,6 +6,7 @@ A compact, fully automatic Wi-Fi clock powered by a **Wemos D1 Mini (ESP8266)** 
 
 The clock synchronizes hourly with an **NTP** time server, handles **Central European Summer/Winter Time (DST)** automatically, and adjusts its brightness **astronomically based on local sunrise and sunset** (preconfigured for **Pöcking / Starnberg, Germany**). At minimum night brightness, the date row turns off completely for a distraction-free night mode. Future firmware updates can be uploaded wirelessly via **OTA (Over-the-Air)**.
 
+![LED Matrix Clock](LED-Matrix-Clock.jpg)
 ---
 
 ## Table of Contents
