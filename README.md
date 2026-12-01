@@ -6,6 +6,7 @@ Eine kompakte, vollautomatische WLAN-Uhr auf Basis eines **Wemos D1 Mini (ESP826
 
 Die Uhr synchronisiert sich stündlich per **NTP** mit einem Zeitserver, berücksichtigt automatisch die **Sommer- und Winterzeit** und regelt ihre Helligkeit **astronomisch anhand von Sonnenauf- und Sonnenuntergang** (vorkonfiguriert für **Pöcking / Starnberg**). In der tiefsten Nachtstufe wird das Datum automatisch ausgeblendet, um maximale Dunkelheit zu erreichen. Künftige Firmware-Updates lassen sich bequem drahtlos per **OTA (Over-the-Air)** einspielen.
 
+![LED Matrix Clock](LED-Matrix-Clock.jpg)
 ---
 
 ## Inhaltsverzeichnis
