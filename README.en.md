@@ -111,8 +111,8 @@ All key settings are located at the top of `LED-Matrix-Clock.ino`:
   ```
 * **Brightness & Twilight Fade Duration:**
   ```cpp
-  const uint8_t BRIGHTNESS_DAY    = 100; // Daytime brightness (0 - 255)
-  const uint8_t BRIGHTNESS_NIGHT  = 1;   // Ultra-dim night brightness (0 - 255)
+  const uint8_t BRIGHTNESS_DAY    = 80;  // Daytime brightness (0 - 255)
+  const uint8_t BRIGHTNESS_NIGHT  =  3;  // Ultra-dim night brightness (0 - 255)
   const uint8_t DISPLAY_DRAW_TIME = 35;  // On-time per scan cycle in µs
   const int     FADE_MINUTES      = 30;  // Twilight transition duration in minutes
   ```
