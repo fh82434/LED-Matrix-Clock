@@ -21,8 +21,8 @@ const char* otaPassword = "";
 const double LATITUDE  = 47.964;   // Breitengrad Pöcking/Starnberg
 const double LONGITUDE = 11.300;   // Längengrad Pöcking/Starnberg
 
-const uint8_t BRIGHTNESS_DAY    = 100; // Helligkeit am Tag (0 - 255)
-const uint8_t BRIGHTNESS_NIGHT  = 1;   // Ultra-dunkle Nachtstufe (0 - 255)
+const uint8_t BRIGHTNESS_DAY    = 80;  // Helligkeit am Tag (0 - 255)
+const uint8_t BRIGHTNESS_NIGHT  = 3;   // Ultra-dunkle Nachtstufe (0 - 255)
 const uint8_t DISPLAY_DRAW_TIME = 35;  // Einschaltzeit pro Zyklus in us
 const int     FADE_MINUTES      = 30;  // Übergangszeit vor/nach Sonnenauf-/-untergang
 
@@ -36,7 +36,7 @@ const char* tz_info   = "CET-1CEST,M3.5.0,M10.5.0/3";
 #define P_A   5
 #define P_B   4
 #define P_C   15
-#define P_OE  3   // RX (GPIO 3) gebrückt auf D4
+#define P_OE  3   // RX (GPIO 3) gebrückt auf D4 (wegen defekt, sonst 4 eintragen)
 #define P_D   12
 
 Ticker display_ticker;
