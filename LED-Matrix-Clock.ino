@@ -1,3 +1,6 @@
+//
+// https://github.com/fh82434/LED-Matrix-Clock
+//
 #include <ESP8266WiFi.h>
 #include <ESP8266mDNS.h>
 #include <WiFiUdp.h>
@@ -21,10 +24,10 @@ const char* otaPassword = "";
 const double LATITUDE  = 47.964;   // Breitengrad Pöcking/Starnberg
 const double LONGITUDE = 11.300;   // Längengrad Pöcking/Starnberg
 
-const uint8_t BRIGHTNESS_DAY    = 80;  // Helligkeit am Tag (0 - 255)
-const uint8_t BRIGHTNESS_NIGHT  = 3;   // Ultra-dunkle Nachtstufe (0 - 255)
-const uint8_t DISPLAY_DRAW_TIME = 35;  // Einschaltzeit pro Zyklus in us
-const int     FADE_MINUTES      = 30;  // Übergangszeit vor/nach Sonnenauf-/-untergang
+const uint8_t BRIGHTNESS_DAY    = 80; // Helligkeit am Tag (0 - 255)
+const uint8_t BRIGHTNESS_NIGHT  = 1;  // Noch dunklere Nachtstufe (vorher 2)
+const uint8_t DISPLAY_DRAW_TIME = 25; // Reduzierte Einschaltzeit in us (vorher 35)
+const int     FADE_MINUTES      = 30; // Übergangszeit vor/nach Sonnenauf-/-untergang
 
 // Zeitzone für Deutschland (inkl. Sommer-/Winterzeit)
 const char* tz_info   = "CET-1CEST,M3.5.0,M10.5.0/3";
@@ -36,18 +39,19 @@ const char* tz_info   = "CET-1CEST,M3.5.0,M10.5.0/3";
 #define P_A   5
 #define P_B   4
 #define P_C   15
-#define P_OE  3   // RX (GPIO 3) gebrückt auf D4 (wegen defekt, sonst 4 eintragen)
+#define P_OE  3   // RX (GPIO 3) gebrückt auf D4
 #define P_D   12
 
 Ticker display_ticker;
 PxMATRIX display(64, 32, P_LAT, P_OE, P_A, P_B, P_C, P_D);
 
 // Farben definieren
-uint16_t colorHour   = display.color565(255, 255, 255); // Weiß für Stunden
-uint16_t colorMin    = display.color565(255, 180, 0);   // Warmes Gelb/Orange für Minuten
-uint16_t colorColon  = display.color565(255, 255, 255); // Weiß für blinkenden Doppelpunkt
-uint16_t colorDate   = display.color565(160, 82, 20);   // Braun für Wochentag & Datum
-uint16_t colorStatus = display.color565(0, 255, 0);     // Grün für Statusmeldungen
+uint16_t colorHour    = display.color565(255, 255, 255); // Weiß für Stunden
+uint16_t colorMin     = display.color565(255, 180, 0);   // Warmes Gelb/Orange für Minuten
+uint16_t colorColon   = display.color565(255, 255, 255); // Weiß für blinkenden Doppelpunkt
+uint16_t colorDate    = display.color565(160, 82, 20);   // Braun für Werktag & Datum
+uint16_t colorHoliday = display.color565(255, 0, 0);     // Rot für Sonn- & Feiertage
+uint16_t colorStatus  = display.color565(0, 255, 0);     // Grün für Statusmeldungen
 
 const char* weekDays[] = {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"};
 
@@ -71,6 +75,63 @@ void showStatusMessage(const char* line1, const char* line2) {
     display.display(DISPLAY_DRAW_TIME);
     delay(2);
   }
+}
+
+// Hilfsfunktion: Tag im Jahr (1..366) berechnen
+int getDayOfYear(int year, int month, int day) {
+  static const int daysBeforeMonth[] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
+  int doy = daysBeforeMonth[month - 1] + day;
+  bool isLeap = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
+  if (isLeap && month > 2) doy++;
+  return doy;
+}
+
+// Prüft, ob das Datum ein Sonntag oder gesetzlicher Feiertag in Oberbayern ist
+bool isSundayOrHolidayOberbayern(struct tm* t) {
+  // 1. Jeder Sonntag
+  if (t->tm_wday == 0) return true;
+
+  int year  = t->tm_year + 1900;
+  int month = t->tm_mon + 1;
+  int day   = t->tm_mday;
+
+  // 2. Feste Feiertage in Oberbayern (inkl. Mariä Himmelfahrt am 15.08.)
+  if (month == 1  && day == 1)  return true; // Neujahr
+  if (month == 1  && day == 6)  return true; // Heilige Drei Könige
+  if (month == 5  && day == 1)  return true; // Tag der Arbeit
+  if (month == 8  && day == 15) return true; // Mariä Himmelfahrt
+  if (month == 10 && day == 3)  return true; // Tag der Deutschen Einheit
+  if (month == 11 && day == 1)  return true; // Allerheiligen
+  if (month == 12 && day == 25) return true; // 1. Weihnachtsfeiertag
+  if (month == 12 && day == 26) return true; // 2. Weihnachtsfeiertag
+
+  // 3. Bewegliche Feiertage über Gaußsche Osterformel
+  int a = year % 19;
+  int b = year / 100;
+  int c = year % 100;
+  int d = b / 4;
+  int e = b % 4;
+  int f = (b + 8) / 25;
+  int g = (b - f + 1) / 3;
+  int h = (19 * a + b - d - g + 15) % 30;
+  int i = c / 4;
+  int k = c % 4;
+  int l = (32 + 2 * e + 2 * i - h - k) % 7;
+  int m = (a + 11 * h + 22 * l) / 451;
+  int easterMonth = (h + l - 7 * m + 114) / 31;
+  int easterDay   = ((h + l - 7 * m + 114) % 31) + 1;
+
+  int easterDoy  = getDayOfYear(year, easterMonth, easterDay);
+  int currentDoy = getDayOfYear(year, month, day);
+  int diff       = currentDoy - easterDoy;
+
+  if (diff == -2) return true; // Karfreitag
+  if (diff == 1)  return true; // Ostermontag
+  if (diff == 39) return true; // Christi Himmelfahrt
+  if (diff == 50) return true; // Pfingstmontag
+  if (diff == 60) return true; // Fronleichnam
+
+  return false;
 }
 
 void calcSunTimesUTC(int year, int month, int day, int &sunriseUTC, int &sunsetUTC) {
@@ -235,18 +296,25 @@ void loop() {
     }
 
     struct tm* timeinfo = localtime(&now);
+    bool isNight = (currentBrightness <= BRIGHTNESS_NIGHT);
 
     char hourStr[4];
     char minStr[4];
-    char dateStr[10];
+    char dateStr[8];
 
-    sprintf(hourStr, "%02d", timeinfo->tm_hour);
+    // Nachts Vornull bei einstelligen Stunden durch Leerzeichen ersetzen (z. B. " 4" statt "04")
+    if (isNight && timeinfo->tm_hour < 10) {
+      sprintf(hourStr, " %d", timeinfo->tm_hour);
+    } else {
+      sprintf(hourStr, "%02d", timeinfo->tm_hour);
+    }
+
     sprintf(minStr,  "%02d", timeinfo->tm_min);
     sprintf(dateStr, "%02d.%02d.", timeinfo->tm_mday, timeinfo->tm_mon + 1);
 
     display.clearDisplay();
 
-    // --- Obere Zeile: Uhrzeit (ab x=2 bis x=62 -> 60px breit) ---
+    // --- Obere Zeile: Uhrzeit ---
     display.setTextSize(2);
 
     // Stunden in Weiß
@@ -264,16 +332,18 @@ void loop() {
     display.setCursor(38, 3);
     display.print(minStr);
 
-    // --- Untere Zeile: Nur anzeigen, wenn NICHT auf maximaler Nachtdimmung ---
-    if (currentBrightness > BRIGHTNESS_NIGHT) {
+    // --- Untere Zeile: Nur am Tag / in der Dämmerung anzeigen ---
+    if (!isNight) {
       display.setTextSize(1);
-      display.setTextColor(colorDate);
 
-      // Wochentag ohne Komma linksbündig bei x=2
+      // Wochentag an Sonn- & Feiertagen in Rot, sonst in Braun
+      bool isFreeDay = isSundayOrHolidayOberbayern(timeinfo);
+      display.setTextColor(isFreeDay ? colorHoliday : colorDate);
       display.setCursor(2, 22);
       display.print(weekDays[timeinfo->tm_wday]);
 
-      // Datum "01.12." rechtsbündig ab x=26 (endet bei x=62)
+      // Datum "02.12." immer in Braun rechtsbündig
+      display.setTextColor(colorDate);
       display.setCursor(26, 22);
       display.print(dateStr);
     }
