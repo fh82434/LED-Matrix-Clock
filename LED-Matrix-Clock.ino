@@ -24,9 +24,9 @@ const char* otaPassword = "";
 const double LATITUDE  = 47.964;   // Breitengrad Pöcking/Starnberg
 const double LONGITUDE = 11.300;   // Längengrad Pöcking/Starnberg
 
-const uint8_t BRIGHTNESS_DAY    = 80; // Helligkeit am Tag (0 - 255)
-const uint8_t BRIGHTNESS_NIGHT  = 1;  // Noch dunklere Nachtstufe (vorher 2)
-const uint8_t DISPLAY_DRAW_TIME = 25; // Reduzierte Einschaltzeit in us (vorher 35)
+const uint8_t BRIGHTNESS_DAY    = 70; // Helligkeit am Tag (0 - 255)
+const uint8_t BRIGHTNESS_NIGHT  = 3;  // Noch dunklere Nachtstufe (3-255)
+const uint8_t DISPLAY_DRAW_TIME = 22; // Reduzierte Einschaltzeit in us (vorher 35)(22-35)
 const int     FADE_MINUTES      = 30; // Übergangszeit vor/nach Sonnenauf-/-untergang
 
 // Zeitzone für Deutschland (inkl. Sommer-/Winterzeit)
