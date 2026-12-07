@@ -10,10 +10,10 @@
 // ==========================================
 // 1. WLAN & OTA-Einstellungen
 // ==========================================
-const char* ssid        = "fh82343";
-const char* password    = "weisswurscht82343";
+const char* ssid        = "DEIN_WLAN_NAME";
+const char* password    = "DEIN_WLAN_PASSWORT";
 const char* otaHostname = "LED-Matrix-Uhr";
-const char* otaPassword = "Wammerl";
+const char* otaPassword = "";
 
 // ==========================================
 // 2. Standort Pöcking / Starnberg & Helligkeit
