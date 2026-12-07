@@ -1,6 +1,3 @@
-//
-// https://github.com/fh82434/LED-Matrix-Clock
-//
 #include <ESP8266WiFi.h>
 #include <ESP8266mDNS.h>
 #include <WiFiUdp.h>
@@ -13,10 +10,10 @@
 // ==========================================
 // 1. WLAN & OTA-Einstellungen
 // ==========================================
-const char* ssid        = "DEIN_WLAN_NAME";
-const char* password    = "DEIN_WLAN_PASSWORT";
+const char* ssid        = "fh82343";
+const char* password    = "weisswurscht82343";
 const char* otaHostname = "LED-Matrix-Uhr";
-const char* otaPassword = "";
+const char* otaPassword = "Wammerl";
 
 // ==========================================
 // 2. Standort Pöcking / Starnberg & Helligkeit
@@ -51,6 +48,7 @@ uint16_t colorMin     = display.color565(255, 180, 0);   // Warmes Gelb/Orange f
 uint16_t colorColon   = display.color565(255, 255, 255); // Weiß für blinkenden Doppelpunkt
 uint16_t colorDate    = display.color565(160, 82, 20);   // Braun für Werktag & Datum
 uint16_t colorHoliday = display.color565(255, 0, 0);     // Rot für Sonn- & Feiertage
+uint16_t colorPayday  = display.color565(0, 255, 0);     // Grün für Renten-Auszahlungstag
 uint16_t colorStatus  = display.color565(0, 255, 0);     // Grün für Statusmeldungen
 
 const char* weekDays[] = {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"};
@@ -131,6 +129,35 @@ bool isSundayOrHolidayOberbayern(struct tm* t) {
   if (diff == 50) return true; // Pfingstmontag
   if (diff == 60) return true; // Fronleichnam
 
+  return false;
+}
+
+// Prüft, ob heute der letzte Werktag (Mo-Fr, kein Feiertag) des Monats ist
+bool isLastWorkingDayOfMonth(struct tm* t) {
+  int year  = t->tm_year + 1900;
+  int month = t->tm_mon + 1;
+
+  // Anzahl der Tage im aktuellen Monat bestimmen
+  static const int daysInMonth[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+  int lastDay = daysInMonth[month - 1];
+  bool isLeap = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
+  if (month == 2 && isLeap) lastDay = 29;
+
+  // Vom Monatsletzten rückwärts suchen, bis ein echter Werktag (Mo-Fr, kein Feiertag) gefunden ist
+  for (int d = lastDay; d >= 1; d--) {
+    struct tm checkDate = *t;
+    checkDate.tm_mday = d;
+    checkDate.tm_hour = 12; // Mittag verhindert Sommerzeit-Verschiebungen
+    mktime(&checkDate);     // Berechnet tm_wday für diesen Tag neu
+
+    // Sa (6) oder So/Feiertag überspringen
+    if (checkDate.tm_wday == 6 || isSundayOrHolidayOberbayern(&checkDate)) {
+      continue;
+    }
+
+    // Erster gefundener Werktag rückwärts ist der Renten-Auszahlungstag!
+    return (t->tm_mday == d);
+  }
   return false;
 }
 
@@ -336,9 +363,15 @@ void loop() {
     if (!isNight) {
       display.setTextSize(1);
 
-      // Wochentag an Sonn- & Feiertagen in Rot, sonst in Braun
-      bool isFreeDay = isSundayOrHolidayOberbayern(timeinfo);
-      display.setTextColor(isFreeDay ? colorHoliday : colorDate);
+      // Wochentag: Rot an Sonn-/Feiertagen, Grün am letzten Werktag des Monats, sonst Braun
+      uint16_t wdayColor = colorDate;
+      if (isSundayOrHolidayOberbayern(timeinfo)) {
+        wdayColor = colorHoliday;
+      } else if (isLastWorkingDayOfMonth(timeinfo)) {
+        wdayColor = colorPayday;
+      }
+
+      display.setTextColor(wdayColor);
       display.setCursor(2, 22);
       display.print(weekDays[timeinfo->tm_wday]);
 
